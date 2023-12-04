@@ -125,27 +125,29 @@ function pageCatalog() {
       $('#idxOpentheso .result').html("");
       $.getJSON (url, function(paths) {
         const pathPerTerm = {};
-        paths.forEach((path) => {
-          const last = path[path.length-1];
-          const ark = last.arkId;
-          let term = pathPerTerm[ark];
-          if (term === undefined) {
-            term = pathPerTerm[ark] = {
-              ark,
-              term: last.label,
-              syno: last.altLabel,
-              definition: last.definition,
-              note: last.scopeNote,
-              paths: []
-            };
-            if (last.labels) term.trads = last.labels;
-          }
-          const p = [];
-          for (let i=0; i < path.length; i++) {
-            p.push(path[i].label);
-          }
-          term.paths.push(p);
-        });
+        if (Array.isArray(paths)) {
+          paths.forEach((path) => {
+            const last = path[path.length-1];
+            const ark = last.arkId;
+            let term = pathPerTerm[ark];
+            if (term === undefined) {
+              term = pathPerTerm[ark] = {
+                ark,
+                term: last.label,
+                syno: last.altLabel,
+                definition: last.definition,
+                note: last.scopeNote,
+                paths: []
+              };
+              if (last.labels) term.trads = last.labels;
+            }
+            const p = [];
+            for (let i=0; i < path.length; i++) {
+              p.push(path[i].label);
+            }
+            term.paths.push(p);
+          });
+        }
         $('#idxOpentheso .search').removeClass('searching');
         currPathPerTerm = pathPerTerm;
         Object.keys(pathPerTerm).forEach((ark) => {
@@ -429,6 +431,7 @@ function pageOpacDetail() {
                   ${linkTop}
                   ${linkDown}
                   ${linkTree}
+                  <span class="opentheso_see" tag="699" ark="26678/pcrtZIDw0jPnYY"></span>
                 </div>`);
             }
             html.push('</ul></li>');
@@ -473,7 +476,6 @@ function pageOpacDetail() {
             const tag = e.attr('tag');
             const field = c.pertag[tag];
             const url = `${field.server}/api/ark/allchilds?ark=${ark}`;
-            console.log(url);
             $.getJSON(url, function(res) {
               if (res.message) return;
               const url = `${searchBase}${res.arks.join(' OR ')}`;

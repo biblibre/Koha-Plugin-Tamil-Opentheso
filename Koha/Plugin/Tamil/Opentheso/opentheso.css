@@ -113,6 +113,12 @@
 #opentheso ul {
   padding-left: 15px;
 }
+#opentheso b, strong {
+  color: grey;
+  text-transform: uppercase;
+  font-size: 90%;
+  font-weight: normal;
+}
 .opentheso-hierarchie-1 {
   margin-left: 20px;
 }

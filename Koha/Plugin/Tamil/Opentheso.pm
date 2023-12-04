@@ -12,6 +12,8 @@ use JSON qw/ to_json /;
 use Pithub::Markdown;
 use Template;
 use YAML;
+use MARC::Moose::Record;
+use List::Util qw/ uniq /;
 
 
 our $metadata = {
@@ -135,6 +137,64 @@ EOS
 
 sub opac_js {
     shift->intranet_js();
+}
+
+
+sub marc_record_to_document {
+    my ($self, $params) = @_;
+
+    my $c = $self->config();
+    return unless $c->{indexing}->{enable};
+    my $cacheTimeout = $c->{indexing}->{cacheTimeout};
+
+    my $record = MARC::Moose::Record::new_from($params->{record}, 'Legacy');
+    my $doc = $params->{document};
+    my $cache = $self->{cache};
+    my $ua  = $self->{ua} ||= Mojo::UserAgent->new;
+    my %to_field;
+
+    for my $th (@{$c->{fields}}) {
+        next unless my $esindex = $th->{esindex};
+        for my $field ($record->field($th->{tag})) {
+            my $ark = $field->subfield('4');
+            next unless $ark;
+            my $term = $cache->get_from_cache($ark);
+            unless ($term) {
+                my $url = $th->{server} . "/api/searchwidgetbyark?q=$ark\&lang=" . $th->{lang} . "\&theso=" .
+                    $th->{theso} . "\&format=full";
+                my $res = $ua->get($url)->result;
+                if ($res) {
+                    my $content = $res->json;
+                    $term = $res->json;
+                    $term = $term->[0];
+                    $cache->set_in_cache($ark, $term, { expiry => $cacheTimeout });
+                }
+                else {
+                    say "NONNNNNNNNN";
+                    exit;
+                }
+            }
+            my $last = $term->[-1];
+            while (my ($from, $to) = each %$esindex) {
+                $to_field{$to} = 1;
+                my $f = $last->{$from};
+                next unless $f;
+                my @values = ref($f) eq 'ARRAY' ? @$f :
+                             ref($f) eq 'HASH'  ? values %$f : [$f];
+                push @{$doc->{$to}}, $_ for @values;
+            }
+        }
+    }
+
+    # Dédoublonnages des valeurs multiples
+    my @names = keys %to_field;;
+    push @names, 'subject';
+    for my $name ( @names) {
+        next unless $doc->{$name};
+        my @values = @{ $doc->{$name} };
+        @values = uniq sort { lc $a cmp lc $b } @values;
+        $doc->{$name} = \@values;
+    }
 }
 
 
