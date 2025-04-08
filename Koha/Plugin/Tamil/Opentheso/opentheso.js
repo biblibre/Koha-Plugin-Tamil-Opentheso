@@ -216,6 +216,7 @@ async function pageCatalog() {
       <li role="presentation">
         <a id="opentheso-tab" data-tabid="99" href="#tab99XX" aria-controls="#tab99XX" role="tab" data-toggle="tab">Opentheso DOWN</a>
       </li>`);
+    $('#saverecord').html('NON !');
   }
 
 }
