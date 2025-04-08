@@ -2,8 +2,7 @@
 
   const ot = {};
 
-
-function pageCatalog() {
+function pageCatalogUpdate() {
   ot.selection = {};
   // On charge les éléments externes
   $('head').append('<link rel="stylesheet" type="text/css" href="/plugin/Koha/Plugin/Tamil/Opentheso/opentheso.css">');
@@ -205,6 +204,21 @@ function pageCatalog() {
   };
 }
 
+async function pageCatalog() {
+  // FIXME: just fetch the 1st server...
+  const { server } = ot.c.fields[0];
+  const url = `${server}/openapi/v1/ping`;
+  try {
+    await fetch(url);
+    pageCatalogUpdate();
+  } catch(error) {
+    $('.toolbar-tabs').append(`
+      <li role="presentation">
+        <a id="opentheso-tab" data-tabid="99" href="#tab99XX" aria-controls="#tab99XX" role="tab" data-toggle="tab">Opentheso DOWN</a>
+      </li>`);
+  }
+
+}
 
 function displaySelection() {
   // Màj de la zone des termes sélectionnés
