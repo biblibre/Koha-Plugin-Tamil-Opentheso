@@ -347,6 +347,15 @@ function pageOpacDetail() {
     </div>
   `);
 
+  // Les liens hors de la barre d'onglets (ex. icône ot-logo de la XSL) doivent activer l'onglet :
+  // avec Bootstrap 5, un simple href=#opentheso n'affiche pas le tab-pane.
+  $('a[href="#opentheso"]').not('#tab_opentheso-tab').click(function(e) {
+    e.preventDefault();
+    const link = document.getElementById('tab_opentheso-tab');
+    link.click();
+    link.scrollIntoView();
+  });
+
   let tabClicked = false;
   const arkCount = new Set();
   $('a[href=#opentheso]').click(function() {

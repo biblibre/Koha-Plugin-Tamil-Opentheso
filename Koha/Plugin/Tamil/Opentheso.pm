@@ -20,11 +20,11 @@ our $metadata = {
     description     => 'Intégration de Opentheso à Koha',
     author          => 'Tamil s.a.r.l.',
     date_authored   => '2023-01-27',
-    date_updated    => "2026-11-27",
+    date_updated    => "2026-12-01",
     minimum_version => '23.11.00.000',
     maximum_version => undef,
     copyright       => '2023',
-    version         => '1.1.0',
+    version         => '1.1.1',
 };
 
 
@@ -127,7 +127,7 @@ sub intranet_js {
     my $self = shift;
     # Pas de JS inline (compatible CSP) : on charge le fichier statique du
     # plugin et on lui passe la config via l'attribut data-config
-    my $js_file = '/api/v1/contrib/opentheso/static/opentheso.js';
+    my $js_file = '/api/v1/contrib/opentheso/static/opentheso.js?v=' . $metadata->{version};
     my $c = $self->config();
     my $json = to_json($c);
     # Le pipeline Template Toolkit encode la page en UTF-8 : il faut lui
@@ -288,6 +288,7 @@ sub api_routes {
         '/ark_counts' => {
             get => {
                 'x-mojo-to' => 'Tamil::Opentheso::Controller#ark_counts',
+                produces    => ['application/json'],
                 tags        => ['plugin'],
                 parameters  => [
                     {
@@ -386,6 +387,12 @@ sub static_routes {
                     # This parameter is appended by jQuery to disable browser cache
                     {
                         name => '_',
+                        in   => 'query',
+                        type => 'string',
+                    },
+                    # Version du plugin, pour invalider le cache navigateur (cf. intranet_js)
+                    {
+                        name => 'v',
                         in   => 'query',
                         type => 'string',
                     },
