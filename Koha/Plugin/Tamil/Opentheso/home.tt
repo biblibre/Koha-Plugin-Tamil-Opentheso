@@ -1,6 +1,6 @@
 [% INCLUDE "$PLUGIN_DIR/head.tt" %]
 
-<style>
+<style nonce="[% Koha.CSPNonce %]">
 .markdown {
   font-size: 100%;
 }
@@ -13,9 +13,7 @@
 </style>
 
 <div class="row">
- <div class="col-md-6 markdown">
-  [% markdown %] 
- </div>
+ <div class="col-md-6 markdown" id="opentheso-home">[% home_html %]</div>
 </div>
 <div class="col-md-6">
 </div>
