@@ -21,8 +21,8 @@
       <img src="/api/v1/contrib/opentheso/static/img/logo-opentheso-titre.svg" style='max-width:80%;'/>
      </a>
      <ul style="padding-top:10px;">
-      <li><a href="?class=[% CLASS %]&method=tool">Accueil </a></li>
-      <li><a href="?class=[% CLASS %]&method=configure">Configuration</a></li>
+      <li><a href="?class=[% CLASS | uri %]&method=tool">Accueil </a></li>
+      <li><a href="?class=[% CLASS | uri %]&method=configure">Configuration</a></li>
      </ul>
     </ul>
    </div>

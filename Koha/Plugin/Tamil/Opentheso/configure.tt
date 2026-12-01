@@ -4,8 +4,8 @@
 
 <form method="get">
 
- <input type="hidden" name="class" value="[% CLASS %]"/>
- <input type="hidden" name="method" value="[% METHOD %]"/>
+ <input type="hidden" name="class" value="[% CLASS | html %]"/>
+ <input type="hidden" name="method" value="[% METHOD | html %]"/>
 
  <div id='editor_holder'></div>
 
@@ -14,7 +14,7 @@
   <ol>
    <li>
     <label for="c">JSON:</label>
-    <pre><textarea id="c" name="c" rows="40" cols="100">[% c %]</textarea></pre>
+    <pre><textarea id="c" name="c" rows="40" cols="100">[% c | html %]</textarea></pre>
    </li>
   </ol>
  </fieldset>
