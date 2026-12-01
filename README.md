@@ -44,12 +44,6 @@ points suivants :
 
 - Dans `koha-conf.xml`, activez les plugins.
 
-Les fichiers statiques du plugin (JS, CSS, images) sont servis par Koha via
-`/api/v1/contrib/opentheso/static/...` : aucune configuration d'Apache
-(alias `/plugin/...`) n'est nécessaire, à partir de Koha 23.11. La page
-d'accueil du plugin est ce README, converti en HTML par **pandoc** lors de
-la construction de l'archive .kpz.
-
 **Construction de l'archive .kpz** — Pour reconstruire le plugin depuis les
 sources, lancez `./build-kpz.sh` (prérequis : `pandoc` et `zip`). Le script
 convertit `README.md` en `home.html` avec pandoc, puis zippe l'arborescence
@@ -64,7 +58,7 @@ Zebra n'est pas supporté.
 
 **📁 TÉLÉCHARGEMENT** — Récupérez sur le site [Tamil](https://www.tamil.fr)
 l'archive de l'Extension **[Tamil
-Opentheso](https://www.tamil.fr/download/koha-plugin-tamil-opentheso-1.0.1.kpz)**.
+Opentheso](https://www.tamil.fr/download/koha-plugin-tamil-opentheso-1.1.1.kpz)**.
 
 Dans l'interface pro de Koha, allez dans `Outils > Outils de Plugins`. Cliquez
 sur Télécharger un plugin. Choisissez l'archive **téléchargée** à l'étape
@@ -303,6 +297,20 @@ Il contient une section de recherche et une section d'affichage.
 
 ## VERSIONS
 
+* **1.1.1** / décembre 2026 — Indexation Elasticsearch opérationnelle sous
+  Koha 25.11 : la fonction d'enrichissement de l'index devient le hook
+  `elasticsearch_to_document` (elle s'appelait `marc_record_to_document` et
+  n'était jamais appelée), documentée dans la section Indexation
+  Elasticsearch ; plus de dépendance au module `MARC::Moose` (`MARC::Record`
+  partout) ; page Fix ARK réparée (la page appelait `fix_ark`, qui n'existait
+  pas) et correction effective des notices après confirmation ; OPAC :
+  comptage des notices par ARK réparé (route `ark_counts` refusée par la
+  validation OpenAPI de Koha 25.11) et l'icône Opentheso de la page de
+  détail ouvre l'onglet Opentheso (Bootstrap 5) ; URL du JS suffixée par la
+  version du plugin pour invalider le cache des navigateurs ; PRO : menu de
+  la page du plugin replacé à gauche (Bootstrap 5) ; page d'accueil du
+  plugin générée depuis ce README ; archives .kpz construites dans
+  `releases/`, hors du dépôt git
 * **1.1.0** / novembre 2026 — Fichiers statiques servis via
   `/api/v1/contrib/opentheso/static/` (plus besoin d'alias Apache `/plugin`) ;
   rendu markdown en HTML par pandoc à la construction du .kpz via
@@ -318,7 +326,7 @@ Il contient une section de recherche et une section d'affichage.
 
 ## LICENCE
 
-This software is copyright (c) 2023 by Tamil s.a.r.l..
+This software is copyright (c) 2026 by Tamil s.a.r.l..
 
 This is free software; you can redistribute it and/or modify it under the same
 terms as the Perl 5 programming language system itself.
