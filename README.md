@@ -47,13 +47,13 @@ points suivants :
 Les fichiers statiques du plugin (JS, CSS, images) sont servis par Koha via
 `/api/v1/contrib/opentheso/static/...` : aucune configuration d'Apache
 (alias `/plugin/...`) n'est nécessaire, à partir de Koha 23.11. La page
-d'accueil (`home.md`) est convertie en HTML par **pandoc** lors de la
-construction de l'archive .kpz.
+d'accueil du plugin est ce README, converti en HTML par **pandoc** lors de
+la construction de l'archive .kpz.
 
 **Construction de l'archive .kpz** — Pour reconstruire le plugin depuis les
 sources, lancez `./build-kpz.sh` (prérequis : `pandoc` et `zip`). Le script
-convertit `home.md` en `home.html` avec pandoc, puis zippe l'arborescence
-`Koha/` dans `koha-plugin-tamil-opentheso-<version>.kpz`.
+convertit `README.md` en `home.html` avec pandoc, puis zippe l'arborescence
+`Koha/` dans `releases/koha-plugin-tamil-opentheso-<version>.kpz`.
 
 **Moteur de recherche** — Le plugin requiert **Elasticsearch** comme moteur de
 recherche de Koha (préférence système `SearchEngine` définie sur

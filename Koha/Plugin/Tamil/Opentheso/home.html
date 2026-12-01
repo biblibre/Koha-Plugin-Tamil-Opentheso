@@ -12,8 +12,8 @@
 <ul>
 <li>Dans <code>koha-conf.xml</code>, activez les plugins.</li>
 </ul>
-<p>Les fichiers statiques du plugin (JS, CSS, images) sont servis par Koha via <code>/api/v1/contrib/opentheso/static/...</code> : aucune configuration d’Apache (alias <code>/plugin/...</code>) n’est nécessaire, à partir de Koha 23.11. La page d’accueil (<code>home.md</code>) est convertie en HTML par <strong>pandoc</strong> lors de la construction de l’archive .kpz.</p>
-<p><strong>Construction de l’archive .kpz</strong> — Pour reconstruire le plugin depuis les sources, lancez <code>./build-kpz.sh</code> (prérequis : <code>pandoc</code> et <code>zip</code>). Le script convertit <code>home.md</code> en <code>home.html</code> avec pandoc, puis zippe l’arborescence <code>Koha/</code> dans <code>koha-plugin-tamil-opentheso-&lt;version&gt;.kpz</code>.</p>
+<p>Les fichiers statiques du plugin (JS, CSS, images) sont servis par Koha via <code>/api/v1/contrib/opentheso/static/...</code> : aucune configuration d’Apache (alias <code>/plugin/...</code>) n’est nécessaire, à partir de Koha 23.11. La page d’accueil du plugin est ce README, converti en HTML par <strong>pandoc</strong> lors de la construction de l’archive .kpz.</p>
+<p><strong>Construction de l’archive .kpz</strong> — Pour reconstruire le plugin depuis les sources, lancez <code>./build-kpz.sh</code> (prérequis : <code>pandoc</code> et <code>zip</code>). Le script convertit <code>README.md</code> en <code>home.html</code> avec pandoc, puis zippe l’arborescence <code>Koha/</code> dans <code>releases/koha-plugin-tamil-opentheso-&lt;version&gt;.kpz</code>.</p>
 <p><strong>Moteur de recherche</strong> — Le plugin requiert <strong>Elasticsearch</strong> comme moteur de recherche de Koha (préférence système <code>SearchEngine</code> définie sur <code>Elasticsearch</code>). Le comptage des notices par ARK, exposé via <code>/api/v1/contrib/opentheso/ark_counts</code>, s’appuie sur <code>Koha::SearchEngine::Search-&gt;count()</code>, qui n’existe que côté Elasticsearch : Zebra n’est pas supporté.</p>
 <p><strong>📁 TÉLÉCHARGEMENT</strong> — Récupérez sur le site <a href="https://www.tamil.fr">Tamil</a> l’archive de l’Extension <strong><a href="https://www.tamil.fr/download/koha-plugin-tamil-opentheso-1.0.1.kpz">Tamil Opentheso</a></strong>.</p>
 <p>Dans l’interface pro de Koha, allez dans <code>Outils &gt; Outils de Plugins</code>. Cliquez sur Télécharger un plugin. Choisissez l’archive <strong>téléchargée</strong> à l’étape précédente. Cliquez sur Télécharger.</p>
@@ -96,38 +96,85 @@
 <li><code>$4</code> : ARK</li>
 </ul>
 <p>Pour afficher cette nouvelle zone, vous modifiez vos feuilles de style XSL, OPAC et PRO. Par exemple pour l’OPAC, créez un template que vous appelez ensuite depuis la feuille de style de la page de détail :</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">xsl:template</span> <span class="ot">name=</span><span class="st">&quot;tag_opentheso&quot;</span>&gt;</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">xsl:param</span> <span class="ot">name=</span><span class="st">&quot;tag&quot;</span>/&gt;</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">xsl:param</span> <span class="ot">name=</span><span class="st">&quot;label&quot;</span>/&gt;</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">xsl:if</span> <span class="ot">test=</span><span class="st">&quot;marc:datafield[@tag=$tag]&quot;</span>&gt;</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">span</span> <span class="ot">class=</span><span class="st">&quot;results_summary&quot;</span>&gt;</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      &lt;<span class="kw">span</span> <span class="ot">class=</span><span class="st">&quot;label&quot;</span>&gt;</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">xsl:value-of</span> <span class="ot">select=</span><span class="st">&quot;$label&quot;</span>/&gt;</span>
+<div class="sourceCode" id="cb2"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">xsl:template</span><span class="ot"> name=</span><span class="st">&quot;tag_opentheso&quot;</span>&gt;</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">xsl:param</span><span class="ot"> name=</span><span class="st">&quot;tag&quot;</span>/&gt;</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">xsl:param</span><span class="ot"> name=</span><span class="st">&quot;label&quot;</span>/&gt;</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">xsl:if</span><span class="ot"> test=</span><span class="st">&quot;marc:datafield[@tag=$tag]&quot;</span>&gt;</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">span</span><span class="ot"> class=</span><span class="st">&quot;results_summary&quot;</span>&gt;</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      &lt;<span class="kw">span</span><span class="ot"> class=</span><span class="st">&quot;label&quot;</span>&gt;</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">xsl:value-of</span><span class="ot"> select=</span><span class="st">&quot;$label&quot;</span>/&gt;</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">xsl:text</span>&gt; : &lt;/<span class="kw">xsl:text</span>&gt;</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>      &lt;/<span class="kw">span</span>&gt;</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      &lt;<span class="kw">xsl:for-each</span> <span class="ot">select=</span><span class="st">&quot;marc:datafield[@tag=$tag]&quot;</span>&gt;</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      &lt;<span class="kw">xsl:for-each</span><span class="ot"> select=</span><span class="st">&quot;marc:datafield[@tag=$tag]&quot;</span>&gt;</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">a</span>&gt;</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:attribute</span> <span class="ot">name=</span><span class="st">&quot;href&quot;</span>&gt;</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:attribute</span><span class="ot"> name=</span><span class="st">&quot;href&quot;</span>&gt;</span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:text</span>&gt;/cgi-bin/koha/opac-search.pl?q=an:&lt;/<span class="kw">xsl:text</span>&gt;</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:value-of</span> <span class="ot">select=</span><span class="st">&quot;marc:subfield[@code=4]&quot;</span>/&gt;</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:value-of</span><span class="ot"> select=</span><span class="st">&quot;marc:subfield[@code=4]&quot;</span>/&gt;</span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>          &lt;/<span class="kw">xsl:attribute</span>&gt;</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:attribute</span> <span class="ot">name=</span><span class="st">&quot;class&quot;</span>&gt;</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:attribute</span><span class="ot"> name=</span><span class="st">&quot;class&quot;</span>&gt;</span>
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:text</span>&gt;ark&lt;/<span class="kw">xsl:text</span>&gt;</span>
 <span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>          &lt;/<span class="kw">xsl:attribute</span>&gt;</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:for-each</span> <span class="ot">select=</span><span class="st">&quot;marc:subfield[@code=&#39;a&#39;]&quot;</span>&gt;</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:value-of</span> <span class="ot">select=</span><span class="st">&quot;.&quot;</span>/&gt;</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:for-each</span><span class="ot"> select=</span><span class="st">&quot;marc:subfield[@code=&#39;a&#39;]&quot;</span>&gt;</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:value-of</span><span class="ot"> select=</span><span class="st">&quot;.&quot;</span>/&gt;</span>
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>          &lt;/<span class="kw">xsl:for-each</span>&gt;</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:if</span> <span class="ot">test=</span><span class="st">&quot;not(marc:subfield[@code=&#39;a&#39;])&quot;</span>&gt;</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:if</span><span class="ot"> test=</span><span class="st">&quot;not(marc:subfield[@code=&#39;a&#39;])&quot;</span>&gt;</span>
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:text</span>&gt;Pas de terme&lt;/<span class="kw">xsl:text</span>&gt;</span>
 <span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>          &lt;/<span class="kw">xsl:if</span>&gt;</span>
 <span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        &lt;/<span class="kw">a</span>&gt;</span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">xsl:if</span> <span class="ot">test=</span><span class="st">&quot;not (position()=last())&quot;</span>&gt;</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">xsl:if</span><span class="ot"> test=</span><span class="st">&quot;not (position()=last())&quot;</span>&gt;</span>
 <span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:text</span>&gt; ; &lt;/<span class="kw">xsl:text</span>&gt;</span>
 <span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        &lt;/<span class="kw">xsl:if</span>&gt;</span>
 <span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>      &lt;/<span class="kw">xsl:for-each</span>&gt;</span>
 <span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    &lt;/<span class="kw">span</span>&gt;</span>
 <span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">xsl:if</span>&gt;</span>
 <span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">xsl:template</span>&gt;</span></code></pre></div>
+<h3 id="indexation-elasticsearch">Indexation Elasticsearch</h3>
+<p>Le plugin peut enrichir l’index Elasticsearch des notices bibliographiques avec des informations extraites des thesaurus : formes rejetées (synonymes), traductions et définitions des termes liés à la notice. Une recherche sur « Moyen Âge » ou « Medieval Period » retrouve ainsi les notices indexées avec le terme Pactols « époque médiévale », même si ces formes ne figurent pas dans la notice.</p>
+<p>L’enrichissement se fait au moment où Koha construit le document envoyé à Elasticsearch (hook de plugin <code>elasticsearch_to_document</code>), à chaque indexation d’une notice (création, modification, réindexation complète). La notice MARC n’est pas modifiée : seul le contenu de l’index change.</p>
+<p>Il est piloté par deux entrées du paramétrage JSON :</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;fields&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;699&quot;</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;server&quot;</span><span class="fu">:</span> <span class="st">&quot;https://pactols.frantiq.fr&quot;</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;theso&quot;</span><span class="fu">:</span> <span class="st">&quot;TH_1&quot;</span><span class="fu">,</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;lang&quot;</span><span class="fu">:</span> <span class="st">&quot;fr&quot;</span><span class="fu">,</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;esindex&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;altLabel&quot;</span><span class="fu">:</span> <span class="st">&quot;subject&quot;</span><span class="fu">,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;labels&quot;</span><span class="fu">:</span> <span class="st">&quot;subject&quot;</span><span class="fu">,</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;definition&quot;</span><span class="fu">:</span> <span class="st">&quot;note&quot;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;indexing&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;enable&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;cacheTimeout&quot;</span><span class="fu">:</span> <span class="dv">86400</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><strong>indexing</strong> — Paramètres généraux de l’indexation.
+<ul>
+<li><strong>enable</strong> — Active (1) ou non (0) l’enrichissement.</li>
+<li><strong>cacheTimeout</strong> — Durée en secondes pendant laquelle un terme récupéré auprès d’Opentheso est conservé dans le cache de Koha. Sans cache, chaque notice indexée provoquerait un appel au serveur Opentheso par terme : le cache rend supportable une réindexation complète.</li>
+</ul></li>
+<li><strong>esindex</strong> — Dans chaque élément de <strong>fields</strong>, correspondance entre une information du terme Opentheso et le champ d’index Elasticsearch qui la reçoit. Un champ de <strong>fields</strong> sans <strong>esindex</strong> n’est pas enrichi. Les clés utilisables sont celles renvoyées par le service web Opentheso <code>searchwidgetbyark</code> (format <code>full</code>) :
+<ul>
+<li><strong>altLabel</strong> — Les formes rejetées (synonymes) du terme.</li>
+<li><strong>labels</strong> — Les traductions du terme dans les autres langues.</li>
+<li><strong>definition</strong> — Les définitions du terme.</li>
+</ul>
+Le champ d’index cible (<code>subject</code>, <code>su-geo</code>, <code>note</code>…) doit exister dans le paramétrage Elasticsearch de Koha (<code>mappings.yaml</code>).</li>
+</ul>
+<p>Pour chaque notice indexée, le plugin :</p>
+<ol type="1">
+<li>parcourt les zones MARC déclarées dans <strong>fields</strong> qui ont un <strong>esindex</strong> ;</li>
+<li>lit l’ARK du terme dans la sous-zone <strong>$4</strong> de chaque occurrence de la zone ;</li>
+<li>récupère le terme auprès du serveur Opentheso (service web <code>searchwidgetbyark</code>), ou dans le cache s’il y est déjà ;</li>
+<li>ajoute au document Elasticsearch les valeurs demandées par <strong>esindex</strong>, prises sur le terme lui-même (et non sur ses termes génériques) ;</li>
+<li>dédoublonne et trie les valeurs des champs d’index enrichis, ainsi que du champ <code>subject</code>.</li>
+</ol>
+<p>Après avoir activé l’indexation ou modifié <strong>esindex</strong>, réindexez les notices pour que l’enrichissement s’applique aux notices existantes :</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">misc/search_tools/rebuild_elasticsearch.pl</span> <span class="at">-b</span> <span class="at">-v</span></span></code></pre></div>
 <h2 id="catalogage">Catalogage</h2>
 <p>Dans le module de catalogage de Koha, un nouvel onglet Opentheso est affiché. Il contient une section de recherche et une section d’affichage.</p>
 <ul>
