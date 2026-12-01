@@ -181,21 +181,20 @@ sub ark_counts {
 
     require Koha::SearchEngine;
     require Koha::SearchEngine::Search;
+    require Koha::SearchEngine::QueryBuilder;
 
-    my $searcher = Koha::SearchEngine::Search->new(
-        { index => $Koha::SearchEngine::BIBLIOS_INDEX }
-    );
+    my $index    = $Koha::SearchEngine::BIBLIOS_INDEX;
+    my $searcher = Koha::SearchEngine::Search->new( { index => $index } );
+    my $builder  = Koha::SearchEngine::QueryBuilder->new( { index => $index } );
 
     my $counts = {};
     foreach my $ark ( @$arks ) {
-        # On ne garde que des caractères sûrs pour éviter toute injection
-        # dans la requête de recherche
         next unless $ark =~ m{^[\w\-./:]+$};
         next if $counts->{$ark};
-        my $query = 'koha-auth-number:"' . $ark . '"';
-        my ( $error, $results, $total ) =
-            $searcher->simple_search_compat( $query, 0, 1 );
-        $counts->{$ark} = $error ? 0 : ( $total // 0 );
+        my $query_str = 'koha-auth-number:"' . $ark . '"';
+        my ( undef, $query ) = $builder->build_query_compat( undef, [$query_str] );
+        my $total = eval { $searcher->count($query) };
+        $counts->{$ark} = $@ ? 0 : ( $total // 0 );
     }
 
     return $counts;

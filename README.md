@@ -50,6 +50,13 @@ Les fichiers statiques du plugin (JS, CSS, images) sont servis par Koha via
 d'accueil est rendue en markdown côté navigateur (lib `marked` embarquée) :
 aucun module Perl supplémentaire n'est requis.
 
+**Moteur de recherche** — Le plugin requiert **Elasticsearch** comme moteur de
+recherche de Koha (préférence système `SearchEngine` définie sur
+`Elasticsearch`). Le comptage des notices par ARK, exposé via
+`/api/v1/contrib/opentheso/ark_counts`, s'appuie sur
+`Koha::SearchEngine::Search->count()`, qui n'existe que côté Elasticsearch :
+Zebra n'est pas supporté.
+
 **📁 TÉLÉCHARGEMENT** — Récupérez sur le site [Tamil](https://www.tamil.fr)
 l'archive de l'Extension **[Tamil
 Opentheso](https://www.tamil.fr/download/koha-plugin-tamil-opentheso-1.0.1.kpz)**.
@@ -220,9 +227,9 @@ Il contient une section de recherche et une section d'affichage.
 * **1.1.0** / novembre 2026 — Fichiers statiques servis via
   `/api/v1/contrib/opentheso/static/` (plus besoin d'alias Apache `/plugin`) ;
   rendu markdown en JS côté navigateur (plus de dépendance `Pithub::Markdown`) ;
-  comptage des notices par ARK via le moteur de recherche Koha
-  (`/api/v1/contrib/opentheso/ark_counts`) au lieu d'un appel Elasticsearch
-  spécifique à une instance ; compatibilité Koha 25.11 (onglets Bootstrap 5 de
+  comptage des notices par ARK via `$searcher->count()`
+  (`/api/v1/contrib/opentheso/ark_counts`), ce qui requiert Elasticsearch
+  comme moteur de recherche ; compatibilité Koha 25.11 (onglets Bootstrap 5 de
   l'éditeur de notices, double attribut `data-toggle`/`data-bs-toggle` pour
   couvrir aussi Bootstrap 4 : 23.11–24.05) et CSP (plus aucun JS inline : les
   scripts sont chargés via `<script src>` avec la config en attribut
