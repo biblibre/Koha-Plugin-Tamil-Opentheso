@@ -1,0 +1,29 @@
+#!/bin/bash
+# Construit l'archive .kpz du plugin Tamil Opentheso :
+#   1. convertit home.md en home.html avec pandoc
+#   2. zippe l'arborescence Koha/ dans koha-plugin-tamil-opentheso-<version>.kpz
+# Prérequis : pandoc, zip
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+PLUGIN_DIR="Koha/Plugin/Tamil/Opentheso"
+PM_FILE="Koha/Plugin/Tamil/Opentheso.pm"
+
+for tool in pandoc zip; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "Erreur : '$tool' est requis (ex. apt install $tool)" >&2; exit 1; }
+done
+
+VERSION=$(sed -n "s/^[[:space:]]*version[[:space:]]*=>[[:space:]]*'\([^']*\)'.*/\1/p" "$PM_FILE" | head -1)
+[ -n "$VERSION" ] || { echo "Erreur : version introuvable dans $PM_FILE" >&2; exit 1; }
+
+KPZ="koha-plugin-tamil-opentheso-${VERSION}.kpz"
+
+echo "Conversion de home.md en home.html (pandoc)..."
+pandoc --from markdown --to html --wrap=none "$PLUGIN_DIR/home.md" -o "$PLUGIN_DIR/home.html"
+
+echo "Construction de $KPZ..."
+rm -f "$KPZ"
+zip -r -q "$KPZ" Koha
+
+echo "Archive générée : $KPZ"

@@ -1,0 +1,148 @@
+<h1 id="plugin-tamil-opentheso">Plugin Tamil Opentheso</h1>
+<p><a href="https://opentheso.hypotheses.org">Opentheso</a> est une application qui permet d’interroger, d’enrichir et/ou de corriger les termes consitutant des thesaurus, de créer les termes et de les placer dans une hiérarchie de termes. La recherche et l’utilisation des termes ne requiert aucune authentification préalable. En revanche, un <em>login</em> est impératif pour modifier ou créer des termes.</p>
+<p>L’application Opentheso peut être utilisée via une interface web, ou bien exploitée directement depuis une autre application de base de données au moyen de services web. C’est au moyen des services web d’Opentheso que le plugin Tamil Opentheso fonctionne.</p>
+<p>Opentheso a été créé à la demande de la Fédération et ressources sur l’Antiquité (GDS Frantiq), pour la gestion du thesaurus <a href="https://pactols.frantiq.fr">Pactols</a>. C’est aujourd’hui un outil générique proposé dans la grille de services de la TGIR <a href="https://www.huma-num.fr">Huma-Num</a>. Le plugin Koha Tamil Opentheso a été développé à la demande de Frantiq et mis à disposition de la communauté des utilisateurs de Koha.</p>
+<p>Le plugin <strong>Tamil Opentheso</strong> permet d’exploiter depuis Koha un ou plusieurs thesaurus gérés dans un ou plusieurs serveurs Opentheso et de réaliser deux grandes catégories de tâches :</p>
+<ol type="1">
+<li><p><strong>Catalogage</strong> — Dans les grilles de saisie de Koha, un onglet Opentheso est ajouté. Il contient la liste des termes d’Opentheso contenus dans la notice MARC. Une barre de recherche permet d’interroger directement des thesaurus et de lier des termes à la notice Koha. La forme principale du terme est placée dans une sous-zone MARC ($a) et l’identifiant ARK du terme dans une autre sous-zone (paramétrable). Les termes sont affichés avec des informations extraites des thesaurus : chemin complet du terme dans sa/ses hiérarchies ; traductions ; notes et variantes.</p></li>
+<li><p><strong>Affichage</strong> — Dans les affichages des notices, à l’OPAC et en PRO, les termes sont enrichis d’informations extraites des thesaurus.</p></li>
+</ol>
+<h2 id="installation">Installation</h2>
+<p><strong>Activation des plugins</strong> — Si ce n’est pas déjà fait, dans Koha, activez les plugins. Demandez à votre prestataire Koha de le faire, ou bien vérifiez les points suivants :</p>
+<ul>
+<li>Dans <code>koha-conf.xml</code>, activez les plugins.</li>
+</ul>
+<p>Les fichiers statiques du plugin (JS, CSS, images) sont servis par Koha via <code>/api/v1/contrib/opentheso/static/...</code> : aucune configuration d’Apache (alias <code>/plugin/...</code>) n’est nécessaire, à partir de Koha 23.11. La page d’accueil (<code>home.md</code>) est convertie en HTML par <strong>pandoc</strong> lors de la construction de l’archive .kpz.</p>
+<p><strong>Construction de l’archive .kpz</strong> — Pour reconstruire le plugin depuis les sources, lancez <code>./build-kpz.sh</code> (prérequis : <code>pandoc</code> et <code>zip</code>). Le script convertit <code>home.md</code> en <code>home.html</code> avec pandoc, puis zippe l’arborescence <code>Koha/</code> dans <code>koha-plugin-tamil-opentheso-&lt;version&gt;.kpz</code>.</p>
+<p><strong>Moteur de recherche</strong> — Le plugin requiert <strong>Elasticsearch</strong> comme moteur de recherche de Koha (préférence système <code>SearchEngine</code> définie sur <code>Elasticsearch</code>). Le comptage des notices par ARK, exposé via <code>/api/v1/contrib/opentheso/ark_counts</code>, s’appuie sur <code>Koha::SearchEngine::Search-&gt;count()</code>, qui n’existe que côté Elasticsearch : Zebra n’est pas supporté.</p>
+<p><strong>📁 TÉLÉCHARGEMENT</strong> — Récupérez sur le site <a href="https://www.tamil.fr">Tamil</a> l’archive de l’Extension <strong><a href="https://www.tamil.fr/download/koha-plugin-tamil-opentheso-1.0.1.kpz">Tamil Opentheso</a></strong>.</p>
+<p>Dans l’interface pro de Koha, allez dans <code>Outils &gt; Outils de Plugins</code>. Cliquez sur Télécharger un plugin. Choisissez l’archive <strong>téléchargée</strong> à l’étape précédente. Cliquez sur Télécharger.</p>
+<h2 id="configuration">Configuration</h2>
+<h3 id="paramétrage-du-plugin">Paramétrage du plugin</h3>
+<p>Dans les Outils de plugin, vous voyez l’extension <strong>Tamil Opentheso</strong>. Lancez le plugin puis cliquez sur Configurer. Vous y trouverez une zone de saisie contenant la structure de données, sérialisée en JSON, qui pilote le fonctionnement du plugin. Notez qu’après l’installation du plugin, les paramètres sont initialisés par défaut pour lier Koha au thesaurus <a href="https://pactols.frantiq.fr">Pactols</a>, ainsi qu’à deux autres thesaurus gérés dans deux autres serveurs Opentheso. C’est une bonne base de travail. Vous pouvez y revenir en vidant la zone de saisie.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;fields&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;695&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;ark&quot;</span><span class="fu">:</span> <span class="st">&quot;4&quot;</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Architecture&quot;</span><span class="fu">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;server&quot;</span><span class="fu">:</span> <span class="st">&quot;https://opentheso.huma-num.fr&quot;</span><span class="fu">,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;theso&quot;</span><span class="fu">:</span> <span class="st">&quot;th366&quot;</span><span class="fu">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;lang&quot;</span><span class="fu">:</span> <span class="st">&quot;fr&quot;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;696&quot;</span><span class="fu">,</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;ark&quot;</span><span class="fu">:</span> <span class="st">&quot;4&quot;</span><span class="fu">,</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Type et matériaux d&#39;inscriptions&quot;</span><span class="fu">,</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;server&quot;</span><span class="fu">:</span> <span class="st">&quot;https://thesaurus.mom.fr&quot;</span><span class="fu">,</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;theso&quot;</span><span class="fu">:</span> <span class="st">&quot;4&quot;</span><span class="fu">,</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;group&quot;</span><span class="fu">:</span> <span class="st">&quot;MT94,MT_13&quot;</span><span class="fu">,</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;lang&quot;</span><span class="fu">:</span> <span class="st">&quot;fr&quot;</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;697&quot;</span><span class="fu">,</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;ark&quot;</span><span class="fu">:</span> <span class="st">&quot;4&quot;</span><span class="fu">,</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Lieu&quot;</span><span class="fu">,</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;server&quot;</span><span class="fu">:</span> <span class="st">&quot;https://pactols.frantiq.fr&quot;</span><span class="fu">,</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;theso&quot;</span><span class="fu">:</span> <span class="st">&quot;th17&quot;</span><span class="fu">,</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;lang&quot;</span><span class="fu">:</span> <span class="st">&quot;fr&quot;</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;698&quot;</span><span class="fu">,</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;ark&quot;</span><span class="fu">:</span> <span class="st">&quot;4&quot;</span><span class="fu">,</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Époque&quot;</span><span class="fu">,</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;server&quot;</span><span class="fu">:</span> <span class="st">&quot;https://pactols.frantiq.fr&quot;</span><span class="fu">,</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;theso&quot;</span><span class="fu">:</span> <span class="st">&quot;TH_1&quot;</span><span class="fu">,</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;group&quot;</span><span class="fu">:</span> <span class="st">&quot;G124&quot;</span><span class="fu">,</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;lang&quot;</span><span class="fu">:</span> <span class="st">&quot;fr&quot;</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;699&quot;</span><span class="fu">,</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;ark&quot;</span><span class="fu">:</span> <span class="st">&quot;4&quot;</span><span class="fu">,</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Sujet&quot;</span><span class="fu">,</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;server&quot;</span><span class="fu">:</span> <span class="st">&quot;https://pactols.frantiq.fr&quot;</span><span class="fu">,</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;theso&quot;</span><span class="fu">:</span> <span class="st">&quot;TH_1&quot;</span><span class="fu">,</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;group&quot;</span><span class="fu">:</span> <span class="st">&quot;G116,G126,G122,G173,G128,G137,G120,G135,G118,G130,G132&quot;</span><span class="fu">,</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;lang&quot;</span><span class="fu">:</span> <span class="st">&quot;fr&quot;</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;catalog&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;enable&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;mask&quot;</span><span class="fu">:</span> <span class="dv">1</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><strong>fields</strong> — C’est un tableau des champs liés à un thesaurus Opentheso :
+<ul>
+<li><strong>tag</strong> — Le tag de la zone MARC où le terme est placé. Le terme retenu est placé dans la sous-zone <strong>$a</strong> de cette zone.</li>
+<li><strong>ark</strong> — La sous-zone dans laquelle recopier l’identifiant ARK du terme. En général, c’est un code <strong>$4</strong> ou <strong>$0</strong>.</li>
+<li><strong>name</strong> — Le nom du thesaurus, tel qu’il sera présenté par le plugin.</li>
+<li><strong>server</strong> — L’URL du serveur Opentheso.</li>
+<li><strong>theso</strong> — Le code du thesaurus.</li>
+<li><strong>group</strong> — Information facultative. Si absent, tout le thesaurus est utilisé, sinon le plugin utilse les collections (ou groupes) listées ici (séparées par des virgules).</li>
+<li><strong>lang</strong> — Le code langue (fr, en) à utiliser. Les termes seront affichés dans cette langue. Les termes retenus seront dans cette langue.</li>
+</ul></li>
+<li><strong>catalog</strong> — Les paramétres d’utilisation du plugin en catalogage Koha.
+<ul>
+<li><strong>enable</strong> — Active ou non le plugin sur la page de catalogage.</li>
+<li><strong>mask</strong> — Masque les champs de catalogage <em>classiques</em>.</li>
+</ul></li>
+</ul>
+<h3 id="paramétrage-de-koha">Paramétrage de Koha</h3>
+<p>Pour utiliser le plugin Tamil Opentheso, ajoutez des zones MARC spécifiques à vos grilles de catalogage. Moifiez vos feuilles de styles XSL pour afficher les nouvelles zones. Enfin, révisez le paramétrage du moteur d’indexation.</p>
+<p>Vous créez par exemple une zone <strong>699</strong> pour la lier à un thesaurus <strong>Sujet</strong>. La zone 699 doit contenir deux sous-zones, une première pour le terme retenu et une seconde pour son identifiant ARK. Ce serait par exemple :</p>
+<ul>
+<li><code>$a</code> : Sujet</li>
+<li><code>$4</code> : ARK</li>
+</ul>
+<p>Pour afficher cette nouvelle zone, vous modifiez vos feuilles de style XSL, OPAC et PRO. Par exemple pour l’OPAC, créez un template que vous appelez ensuite depuis la feuille de style de la page de détail :</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">xsl:template</span> <span class="ot">name=</span><span class="st">&quot;tag_opentheso&quot;</span>&gt;</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">xsl:param</span> <span class="ot">name=</span><span class="st">&quot;tag&quot;</span>/&gt;</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">xsl:param</span> <span class="ot">name=</span><span class="st">&quot;label&quot;</span>/&gt;</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">xsl:if</span> <span class="ot">test=</span><span class="st">&quot;marc:datafield[@tag=$tag]&quot;</span>&gt;</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">span</span> <span class="ot">class=</span><span class="st">&quot;results_summary&quot;</span>&gt;</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      &lt;<span class="kw">span</span> <span class="ot">class=</span><span class="st">&quot;label&quot;</span>&gt;</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">xsl:value-of</span> <span class="ot">select=</span><span class="st">&quot;$label&quot;</span>/&gt;</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">xsl:text</span>&gt; : &lt;/<span class="kw">xsl:text</span>&gt;</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>      &lt;/<span class="kw">span</span>&gt;</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      &lt;<span class="kw">xsl:for-each</span> <span class="ot">select=</span><span class="st">&quot;marc:datafield[@tag=$tag]&quot;</span>&gt;</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">a</span>&gt;</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:attribute</span> <span class="ot">name=</span><span class="st">&quot;href&quot;</span>&gt;</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:text</span>&gt;/cgi-bin/koha/opac-search.pl?q=an:&lt;/<span class="kw">xsl:text</span>&gt;</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:value-of</span> <span class="ot">select=</span><span class="st">&quot;marc:subfield[@code=4]&quot;</span>/&gt;</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>          &lt;/<span class="kw">xsl:attribute</span>&gt;</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:attribute</span> <span class="ot">name=</span><span class="st">&quot;class&quot;</span>&gt;</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:text</span>&gt;ark&lt;/<span class="kw">xsl:text</span>&gt;</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>          &lt;/<span class="kw">xsl:attribute</span>&gt;</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:for-each</span> <span class="ot">select=</span><span class="st">&quot;marc:subfield[@code=&#39;a&#39;]&quot;</span>&gt;</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:value-of</span> <span class="ot">select=</span><span class="st">&quot;.&quot;</span>/&gt;</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>          &lt;/<span class="kw">xsl:for-each</span>&gt;</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:if</span> <span class="ot">test=</span><span class="st">&quot;not(marc:subfield[@code=&#39;a&#39;])&quot;</span>&gt;</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>            &lt;<span class="kw">xsl:text</span>&gt;Pas de terme&lt;/<span class="kw">xsl:text</span>&gt;</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>          &lt;/<span class="kw">xsl:if</span>&gt;</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        &lt;/<span class="kw">a</span>&gt;</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        &lt;<span class="kw">xsl:if</span> <span class="ot">test=</span><span class="st">&quot;not (position()=last())&quot;</span>&gt;</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>          &lt;<span class="kw">xsl:text</span>&gt; ; &lt;/<span class="kw">xsl:text</span>&gt;</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        &lt;/<span class="kw">xsl:if</span>&gt;</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>      &lt;/<span class="kw">xsl:for-each</span>&gt;</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    &lt;/<span class="kw">span</span>&gt;</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">xsl:if</span>&gt;</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">xsl:template</span>&gt;</span></code></pre></div>
+<h2 id="catalogage">Catalogage</h2>
+<p>Dans le module de catalogage de Koha, un nouvel onglet Opentheso est affiché. Il contient une section de recherche et une section d’affichage.</p>
+<ul>
+<li><p>Dans la section de recherche, vous pouvez sélectionner un thesaurus dans une boîte de liste. Dans une zone de saisie, vous entrez une expression de recherche. La recherche est lancée en pressant la touche Entrée. Le résultat est affiché. En survolant les termes, une info-bulle est affichée qui permet de replacer le terme dans sa hiérarchie, de voir ses traductions, et diverses informations complémentaires.</p></li>
+<li><p>Dans la section d’affichage, les termes Opentheso liés à la notice sont affichés. Ils sont regroupés par thesaurus. En survolant chaque terme, une info-bulle est affichée qui présente des informations complémenaires. Devant chaque terme, une icône permet de retirer le terme de la notice. Une autre icône permet d’ouvrir un onglet présentant le terme dans le serveur Opentheso relié.</p></li>
+</ul>
+<figure>
+<img src="https://raw.githubusercontent.com/fredericd/Koha-Plugin-Tamil-Opentheso/master/Koha/Plugin/Tamil/Opentheso/img/cata-opentheso.png" alt="Catalogage" />
+<figcaption aria-hidden="true">Catalogage</figcaption>
+</figure>
+<h2 id="versions">VERSIONS</h2>
+<ul>
+<li><strong>1.1.0</strong> / novembre 2026 — Fichiers statiques servis via <code>/api/v1/contrib/opentheso/static/</code> (plus besoin d’alias Apache <code>/plugin</code>) ; rendu markdown en HTML par pandoc à la construction du .kpz via <code>build-kpz.sh</code> (plus de dépendance <code>Pithub::Markdown</code>) ; comptage des notices par ARK via <code>$searcher-&gt;count()</code> (<code>/api/v1/contrib/opentheso/ark_counts</code>), ce qui requiert Elasticsearch comme moteur de recherche ; compatibilité Koha 25.11 (onglets Bootstrap 5 de l’éditeur de notices, double attribut <code>data-toggle</code>/<code>data-bs-toggle</code> pour couvrir aussi Bootstrap 4 : 23.11–24.05) et CSP (plus aucun JS inline : les scripts sont chargés via <code>&lt;script src&gt;</code> avec la config en attribut <code>data-config</code>)</li>
+<li><strong>1.0.1</strong> / février 2023 — Version initiale</li>
+</ul>
+<h2 id="licence">LICENCE</h2>
+<p>This software is copyright (c) 2023 by Tamil s.a.r.l..</p>
+<p>This is free software; you can redistribute it and/or modify it under the same terms as the Perl 5 programming language system itself.</p>

@@ -97,10 +97,16 @@ sub tool {
     }
     else {
         $template = $self->get_template({ file => 'home.tt' });
-        my $text = $self->mbf_read("home.md");
-        utf8::decode($text);
-        # Le markdown est rendu en JS dans le navigateur (marked.min.js)
-        $template->param( markdown => $text );
+        # home.html est généré par pandoc lors du build du .kpz (build-kpz.sh)
+        my $html = $self->mbf_read("home.html");
+        if ($html) {
+            utf8::decode($html);
+        }
+        else {
+            $self->{logger}->warn("home.html introuvable : reconstruire le .kpz avec build-kpz.sh (pandoc requis)");
+            $html = q{};
+        }
+        $template->param( home_html => $html );
     }
     $template->param( c => $self->config() );
     $template->param( WS => $ws ) if $ws;
@@ -207,8 +213,6 @@ sub static_routes {
     my @filenames = qw(
         opentheso.js
         opentheso.css
-        marked.min.js
-        home.js
         img/ot-logo.png
         img/logo-opentheso-titre.svg
         img/cata-opentheso.png

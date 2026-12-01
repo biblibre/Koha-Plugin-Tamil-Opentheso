@@ -47,8 +47,13 @@ points suivants :
 Les fichiers statiques du plugin (JS, CSS, images) sont servis par Koha via
 `/api/v1/contrib/opentheso/static/...` : aucune configuration d'Apache
 (alias `/plugin/...`) n'est nécessaire, à partir de Koha 23.11. La page
-d'accueil est rendue en markdown côté navigateur (lib `marked` embarquée) :
-aucun module Perl supplémentaire n'est requis.
+d'accueil (`home.md`) est convertie en HTML par **pandoc** lors de la
+construction de l'archive .kpz.
+
+**Construction de l'archive .kpz** — Pour reconstruire le plugin depuis les
+sources, lancez `./build-kpz.sh` (prérequis : `pandoc` et `zip`). Le script
+convertit `home.md` en `home.html` avec pandoc, puis zippe l'arborescence
+`Koha/` dans `koha-plugin-tamil-opentheso-<version>.kpz`.
 
 **Moteur de recherche** — Le plugin requiert **Elasticsearch** comme moteur de
 recherche de Koha (préférence système `SearchEngine` définie sur
@@ -226,7 +231,8 @@ Il contient une section de recherche et une section d'affichage.
 
 * **1.1.0** / novembre 2026 — Fichiers statiques servis via
   `/api/v1/contrib/opentheso/static/` (plus besoin d'alias Apache `/plugin`) ;
-  rendu markdown en JS côté navigateur (plus de dépendance `Pithub::Markdown`) ;
+  rendu markdown en HTML par pandoc à la construction du .kpz via
+  `build-kpz.sh` (plus de dépendance `Pithub::Markdown`) ;
   comptage des notices par ARK via `$searcher->count()`
   (`/api/v1/contrib/opentheso/ark_counts`), ce qui requiert Elasticsearch
   comme moteur de recherche ; compatibilité Koha 25.11 (onglets Bootstrap 5 de
