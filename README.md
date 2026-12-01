@@ -206,6 +206,80 @@ depuis la feuille de style de la page de détail :
 </xsl:template>
 ```
 
+### Indexation Elasticsearch
+
+Le plugin peut enrichir l'index Elasticsearch des notices bibliographiques
+avec des informations extraites des thesaurus : formes rejetées (synonymes),
+traductions et définitions des termes liés à la notice. Une recherche sur
+« Moyen Âge » ou « Medieval Period » retrouve ainsi les notices indexées avec
+le terme Pactols « époque médiévale », même si ces formes ne figurent pas dans
+la notice.
+
+L'enrichissement se fait au moment où Koha construit le document envoyé à
+Elasticsearch (hook de plugin `elasticsearch_to_document`), à chaque
+indexation d'une notice (création, modification, réindexation complète).
+La notice MARC n'est pas modifiée : seul le contenu de l'index change.
+
+Il est piloté par deux entrées du paramétrage JSON :
+
+```json
+{
+  "fields": [
+    {
+      "tag": "699",
+      "server": "https://pactols.frantiq.fr",
+      "theso": "TH_1",
+      "lang": "fr",
+      "esindex": {
+        "altLabel": "subject",
+        "labels": "subject",
+        "definition": "note"
+      }
+    }
+  ],
+  "indexing": {
+    "enable": 1,
+    "cacheTimeout": 86400
+  }
+}
+```
+
+- **indexing** — Paramètres généraux de l'indexation.
+  - **enable** — Active (1) ou non (0) l'enrichissement.
+  - **cacheTimeout** — Durée en secondes pendant laquelle un terme récupéré
+    auprès d'Opentheso est conservé dans le cache de Koha. Sans
+    cache, chaque notice indexée provoquerait un appel au serveur Opentheso par
+    terme : le cache rend supportable une réindexation complète.
+- **esindex** — Dans chaque élément de **fields**, correspondance entre une
+  information du terme Opentheso et le champ d'index Elasticsearch qui la
+  reçoit. Un champ de **fields** sans **esindex** n'est pas enrichi. Les clés
+  utilisables sont celles renvoyées par le service web Opentheso
+  `searchwidgetbyark` (format `full`) :
+  - **altLabel** — Les formes rejetées (synonymes) du terme.
+  - **labels** — Les traductions du terme dans les autres langues.
+  - **definition** — Les définitions du terme.
+
+  Le champ d'index cible (`subject`, `su-geo`, `note`…) doit exister dans le
+  paramétrage Elasticsearch de Koha (`mappings.yaml`).
+
+Pour chaque notice indexée, le plugin :
+
+1. parcourt les zones MARC déclarées dans **fields** qui ont un **esindex** ;
+1. lit l'ARK du terme dans la sous-zone **$4** de chaque occurrence de la zone ;
+1. récupère le terme auprès du serveur Opentheso (service web
+   `searchwidgetbyark`), ou dans le cache s'il y est déjà ;
+1. ajoute au document Elasticsearch les valeurs demandées par **esindex**,
+   prises sur le terme lui-même (et non sur ses termes génériques) ;
+1. dédoublonne et trie les valeurs des champs d'index enrichis, ainsi que du
+   champ `subject`.
+
+Après avoir activé l'indexation ou modifié **esindex**, réindexez les notices
+pour que l'enrichissement s'applique aux notices existantes :
+
+```bash
+misc/search_tools/rebuild_elasticsearch.pl -b -v
+```
+
 ## Catalogage
 
 Dans le module de catalogage de Koha, un nouvel onglet Opentheso est affiché.

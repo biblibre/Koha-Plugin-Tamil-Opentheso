@@ -217,7 +217,78 @@ sub fix_ppn {
 }
 
 
-sub marc_record_to_document {
+=encoding utf8
+
+=head2 elasticsearch_to_document
+
+Hook de plugin appelé par Koha (C<Koha::SearchEngine::Elasticsearch::marc_records_to_documents>)
+pour chaque notice, juste avant son envoi à Elasticsearch. Il enrichit le
+document à indexer avec des informations extraites des thesaurus Opentheso ;
+la notice MARC n'est pas modifiée.
+
+Paramètres reçus de Koha (hashref) :
+
+=over
+
+=item record
+
+La notice, objet C<MARC::Record>, convertie ici en C<MARC::Moose::Record>.
+
+=item document
+
+Le document Elasticsearch en cours de construction (hashref champ d'index =>
+arrayref de valeurs). Il est modifié en place.
+
+=item index
+
+L'index (C<biblios> ou C<authorities>). Non utilisé : seules les zones
+déclarées dans la configuration sont traitées.
+
+=back
+
+Fonctionnement, piloté par la configuration du plugin :
+
+=over
+
+=item *
+
+Ne fait rien si C<indexing.enable> est faux.
+
+=item *
+
+Pour chaque élément de C<fields> qui a une clé C<esindex>, parcourt les
+occurrences de la zone C<tag> de la notice et lit l'ARK du terme en sous-zone
+C<$4> (codée en dur : la clé C<ark> de la configuration n'est pas utilisée ici).
+
+=item *
+
+Récupère le terme par le service web Opentheso C<searchwidgetbyark>
+(C<server>, C<theso>, C<lang>, format C<full>). La réponse est mise en cache
+(clé : l'ARK) pour C<indexing.cacheTimeout> secondes, ce qui évite un appel
+HTTP par terme lors d'une réindexation complète. Seul le premier chemin
+hiérarchique renvoyé est conservé ; son dernier élément est le terme lui-même.
+
+=item *
+
+C<esindex> associe une information du terme au champ d'index qui la reçoit,
+par exemple C<< { altLabel => 'subject', labels => 'subject', definition => 'note' } >> :
+C<altLabel> (formes rejetées) et C<definition> sont des listes, C<labels>
+(traductions) un hash langue => libellé dont seules les valeurs sont indexées.
+
+=item *
+
+Dédoublonne et trie (sans tenir compte de la casse) les valeurs des champs
+d'index enrichis, ainsi que celles du champ C<subject>.
+
+=back
+
+Si le serveur Opentheso ne répond pas, C<< $ua->get(...)->result >> lève une
+exception : Koha l'intercepte (C<Koha::Plugins::call>), l'écrit dans les logs
+et indexe la notice sans enrichissement.
+
+=cut
+
+sub elasticsearch_to_document {
     my ($self, $params) = @_;
 
     my $c = $self->config();
