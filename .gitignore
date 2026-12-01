@@ -1,0 +1,3 @@
+# Archives .kpz générées par build-kpz.sh : jamais commitées
+releases/
+*.kpz
