@@ -11,7 +11,7 @@ use Mojo::JSON qw(decode_json encode_json);
 use JSON qw/ to_json /;
 use Template;
 use YAML;
-use MARC::Moose::Record;
+use MARC::Field;
 use List::Util qw/ uniq /;
 
 
@@ -146,7 +146,7 @@ sub opac_js {
 }
 
 
-sub fix_ppn {
+sub fix_ark {
     my ($self, $ark_to_bn, $confirm) = @_;
     my @fixes = split /\r|\n/, $ark_to_bn;
     my $result = [];
@@ -203,13 +203,18 @@ sub fix_ppn {
             my $ark_good = $res->{to};
             for my $biblionumber (@$bn) {
                 my $biblio = Koha::Biblios->find( $biblionumber );
-                my $record = MARC::Moose::Record::new_from($biblio->metadata->record(), 'Legacy');
-                for my $field ($record->field('6..|7..')) {
-                    for (@{$field->subf}) {
-                        $_->[1] = $ark_good if $_->[0] eq '4' && $_->[1] eq $ark_wrong;
-                    }
+                my $record = $biblio->metadata->record();
+                for my $field ($record->field('6..', '7..')) {
+                    # MARC::Field ne sait pas modifier une sous-zone répétée en place :
+                    # on reconstruit la zone avec l'ARK corrigé en $4
+                    my @subf = map {
+                        my ($code, $value) = @$_;
+                        ( $code, $code eq '4' && $value eq $ark_wrong ? $ark_good : $value );
+                    } $field->subfields();
+                    $field->replace_with( MARC::Field->new(
+                        $field->tag, $field->indicator(1), $field->indicator(2), @subf ) );
                 }
-                #ModBiblio( $record->as('Legacy'), $biblionumber, $biblio->frameworkcode);
+                ModBiblio( $record, $biblionumber, $biblio->frameworkcode );
             }
         }
     }
@@ -232,7 +237,7 @@ Paramètres reçus de Koha (hashref) :
 
 =item record
 
-La notice, objet C<MARC::Record>, convertie ici en C<MARC::Moose::Record>.
+La notice, objet C<MARC::Record>, lue directement (pas de conversion).
 
 =item document
 
@@ -295,7 +300,7 @@ sub elasticsearch_to_document {
     return unless $c->{indexing}->{enable};
     my $cacheTimeout = $c->{indexing}->{cacheTimeout};
 
-    my $record = MARC::Moose::Record::new_from($params->{record}, 'Legacy');
+    my $record = $params->{record};
     my $doc = $params->{document};
     my $cache = $self->{cache};
     my $ua  = $self->{ua} ||= Mojo::UserAgent->new;
