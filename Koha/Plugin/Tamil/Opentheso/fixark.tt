@@ -1,0 +1,69 @@
+[% INCLUDE "$PLUGIN_DIR/head.tt" %]
+[% INCLUDE 'datatables.inc' %]
+
+[% IF arks %]
+ <h1>Fix ARK — Résultat</h1>
+ <table>
+  <thead>
+   <tr>
+    <td>Du ARK</td>
+    <td>Vers</td>
+    <td>Notices</td>
+   <tr>
+  </thead>
+  <tbody>
+   [% FOREACH ark IN arks %]
+    <tr>
+     <td>[% ark.from %]</td>
+     <td>[% ark.to %]</td>
+     <td>[% ark.bn.join(', ') %]</td>
+    </tr>
+   [% END %]
+  </tbody>
+ </table>
+
+[% ELSE %]
+<h1>Fix ARK</h1>
+<p>
+ Depuis cette page, vous pouvez modifier par lots des ARK Opentheso erronnés.
+ Vous donnez une liste de couples (a, b) d'ARK : (a) est l'ARK erronné ; (b)
+ est l'ARK à utiliser à la place de (a). Il y a deux modes de modification par
+ lot, global ou spécifique. Dans le mode global, toutes les notices biblio
+ contenant (a) sont modifiées. Dans le mode spécifique, seule une liste de
+ notices identifiées par leur biblionumber sont modifiées. Ces biblionumber
+ sont spécifiés à la suite de (a, b). Par exemple :</p>
+
+<ul>
+ <li>
+  <b><code>26678/pcrtSXwPXnEUgp 26678/pcrtL2k0b4mTtD</code></b> — Remplace dans
+  toutes les notices du catalogue le ARK <code>26678/pcrtSXwPXnEUgp</code> par
+  le ARK <code>26678/pcrtL2k0b4mTtD</code>.
+ </li>
+ <li>
+  <b><code>26678/pcrtSXwPXnEUgp 26678/pcrtL2k0b4mTtD 27360 93414</code></b> —
+  Remplace l'ARK <code>26678/pcrtSXwPXnEUgp</code> par l'ARK
+  <code>26678/pcrtL2k0b4mTtD</code> dans les notices
+  034995145 et 034995145.
+ </li>
+
+</ul>
+
+<form method="post">
+ <input type="hidden" name="class" value="[% CLASS %]"/>
+ <input type="hidden" name="method" value="[% METHOD %]"/>
+ <input type="hidden" name="ws" value="fixark"/>
+
+ <p>Listes de modifications à effectuer :</p>
+ <pre><textarea id="arktobn" name="arktobn" rows="20" cols="120">[% arktob %]</textarea></pre>
+
+ <label for="confirm">Confirmer le traitement: </label>
+ <input id="confirm" type="checkbox" name="confirm" size="15" value="1" />
+
+ <fieldset class="action">
+  <input type="hidden" name="save" value="1" />
+  <input type="submit" value="Lancer la modification" />
+ </fieldset>
+</form>
+[% END %]
+
+[% INCLUDE "$PLUGIN_DIR/foot.tt" %]

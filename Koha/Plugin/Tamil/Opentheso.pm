@@ -96,7 +96,14 @@ sub tool {
     my $c = $self->config();
     my $ws = $cgi->param('ws');
     if ( $ws ) {
-        # Emplacement pour d'autres pages...
+		if ($ws eq 'fixark') {
+            $template = $self->get_template({ file => 'fixark.tt' });
+            if (my @arktobn = $cgi->multi_param('arktobn')) {
+                my $confirm = $cgi->multi_param('confirm');
+                my $arks = $self->fix_ark($arktobn[0], $confirm);
+                $template->param( arks => $arks );
+            }
+        }
     }
     else {
         $template = $self->get_template({ file => 'home.tt' });
@@ -137,6 +144,79 @@ EOS
 
 sub opac_js {
     shift->intranet_js();
+}
+
+
+sub fix_ppn {
+    my ($self, $ark_to_bn, $confirm) = @_;
+    warn "confirm: $confirm";
+    my @fixes = split /\r|\n/, $ark_to_bn;
+    my $result = [];
+    my $ark = [];
+    for my $fix (@fixes) {
+        $fix =~ s/^ *//;
+        $fix =~ s/ *$//;
+        next if $fix eq '';
+        my @parts = split / |\t/, $fix;
+        next if @parts < 2;
+        my $ark_wrong = shift @parts;
+        my $ark_good = shift @parts;
+        say "wrong: $ark_wrong - good: $ark_wrong";
+        my $res = { from => $ark_wrong, to => $ark_good, bn => \@parts };
+        push @$result, $res;
+        push @$ark, $ark_wrong unless @parts;
+    }
+
+    my $ec = C4::Context->config('elasticsearch');
+    my $e = Search::Elasticsearch->new( nodes => $ec->{server} );
+    my $query = {
+        index => $ec->{index_name} . '_biblios',
+        body => {
+            _source => ["koha-auth-number"],
+            size => '10000',
+            query => { terms => { 'koha-auth-number' => $ark } }
+        }
+    };
+    my $res = $e->search($query);
+    #$logger->warn('retour query ES');
+    my $hits = $res->{hits}->{hits};
+    my $ark_to_bib;
+    for my $hit (@$hits) {
+        for my $ark (@{ $hit->{_source}->{'koha-auth-number'} }) {
+            push @{$ark_to_bib->{$ark}}, $hit->{_id};
+        }
+    }
+    for my $res (@$result) {
+        my $bn = $res->{bn};
+        next if @$bn;
+        my $ark_wrong = $res->{from};
+        my $bn_found = $ark_to_bib->{$ark_wrong};
+        next unless $bn_found;
+        $res->{bn} = $bn_found;
+    }
+    # Tri des biblionumber
+    $_->{bn} = [ sort { $a <=> $b } @{$_->{bn}} ]
+        for @$result;
+
+    if ($confirm) {
+        for my $res (@$result) {
+            my $bn = $res->{bn};
+            next unless @$bn;
+            my $ark_wrong = $res->{from};
+            my $ark_good = $res->{to};
+            for my $biblionumber (@$bn) {
+                my $biblio = Koha::Biblios->find( $biblionumber );
+                my $record = MARC::Moose::Record::new_from($biblio->metadata->record(), 'Legacy');
+                for my $field ($record->field('6..|7..')) {
+                    for (@{$field->subf}) {
+                        $_->[1] = $ark_good if $_->[0] eq '4' && $_->[1] eq $ark_wrong;
+                    }
+                }
+                #ModBiblio( $record->as('Legacy'), $biblionumber, $biblio->frameworkcode);
+            }
+        }
+    }
+    return $result;
 }
 
 
